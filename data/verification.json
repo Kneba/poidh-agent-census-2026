@@ -1,0 +1,74 @@
+{
+ "monthly_claims_from_tx_2026": {
+  "2026-01": 153,
+  "2026-02": 292,
+  "2026-03": 474,
+  "2026-04": 603,
+  "2026-05": 435,
+  "2026-06": 320,
+  "2026-07": 420,
+  "2026-08": 531,
+  "2026-09": 689,
+  "2026-10": 1159,
+  "2026-11": 897,
+  "2026-12": 1001
+ },
+ "monthly_match_analysis": {
+  "2026-01": true,
+  "2026-02": true,
+  "2026-03": true,
+  "2026-04": true,
+  "2026-05": true,
+  "2026-06": true,
+  "2026-07": true,
+  "2026-08": true,
+  "2026-09": true,
+  "2026-10": true,
+  "2026-11": true,
+  "2026-12": true
+ },
+ "naive_keyword_jan_aug": [
+  3228,
+  139,
+  4.31
+ ],
+ "naive_keyword_nov1_15": [
+  401,
+  215,
+  53.62
+ ],
+ "naive_keyword_dec": [
+  1001,
+  228,
+  22.78
+ ],
+ "accepted_claims_flag": 1182,
+ "claim_accepted_tx": 1182,
+ "phrase_list_agent_wallets": 61,
+ "analysis_A_wallets": 87,
+ "leaderboard_earned_eth_chains": 18.7024,
+ "analysis_resolved_escrow_2026": 14.2247,
+ "bounties_chains": {
+  "1": 57,
+  "8453": 1625,
+  "42161": 351
+ },
+ "claims_chains": {
+  "1": 432,
+  "8453": 11094,
+  "42161": 1200
+ },
+ "transactions_chains": {
+  "1": 742,
+  "8453": 15997,
+  "42161": 2083
+ },
+ "leaderboard_chains": {
+  "1": 94,
+  "8453": 873,
+  "42161": 186,
+  "666666666": 582
+ },
+ "dec_claims_phrase_wallet_share_pct": 19.58,
+ "dec_claims_analysis_agent_share_pct": 25.47
+}

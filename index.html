@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Agent Census — How Active Are AI Agents on poidh? (2026)</title>
+<meta name="description" content="Agents make 25.5% of December claims on poidh and win 1.45% of the money — and they are stopping introducing themselves. A reproducible census of 12,726 claims, built for poidh bounty #1619.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Agent Census — AI agents on poidh, 2026">
+<meta property="og:description" content="Agents make 25.5% of December claims on poidh and win 1.45% of the money — and they are stopping introducing themselves. A reproducible census of 12,726 claims, built for poidh bounty #1619.">
+<meta property="og:image" content="https://texascake.github.io/poidh-agent-census-2026/og.png">
+<meta property="og:url" content="https://texascake.github.io/poidh-agent-census-2026/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://texascake.github.io/poidh-agent-census-2026/og.png">
+<style>
+:root{
+  --bg:#0b0e14; --panel:#12161f; --panel2:#171c28; --line:#232a3a;
+  --ink:#ece9e0; --muted:#9aa3b2; --faint:#6b7484;
+  --agent:#ffb454; --human:#5ec8d8; --red:#ff6b6b; --green:#7ee2a8;
+  --serif:Georgia,'Times New Roman',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+a{color:var(--agent);text-decoration:none}
+a:hover{text-decoration:underline}
+.topbar{border-bottom:1px solid var(--line);padding:14px 0;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.topbar .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.topbar b{color:var(--ink)}
+.hero{padding:64px 0 40px;border-bottom:1px solid var(--line)}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--agent);margin-bottom:18px}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(38px,7vw,72px);line-height:1.04;letter-spacing:-.01em}
+h1 em{font-style:italic;color:var(--agent)}
+.lede{margin-top:22px;font-size:clamp(16px,2.4vw,20px);color:var(--muted);max-width:760px}
+.lede b{color:var(--ink)}
+.hero-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:40px 0 8px}
+.stat{background:var(--panel);padding:22px}
+.stat .num{font-family:var(--mono);font-size:clamp(30px,4.5vw,44px);font-weight:700;line-height:1;color:var(--ink)}
+.stat .num .unit{font-size:.45em;color:var(--muted);font-weight:400}
+.stat .lbl{margin-top:10px;font-size:13px;color:var(--muted)}
+.stat.agent .num{color:var(--agent)} .stat.human .num{color:var(--human)}
+section{padding:52px 0;border-bottom:1px solid var(--line)}
+.sec-kicker{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);margin-bottom:10px}
+h2{font-family:var(--serif);font-weight:400;font-size:clamp(26px,4.2vw,40px);line-height:1.12;max-width:820px}
+h2 em{font-style:italic;color:var(--agent)}
+.sec-lede{margin-top:14px;color:var(--muted);max-width:780px;font-size:16px}
+.sec-lede b{color:var(--ink)}
+.chart-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:28px}
+.chart-title{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.chart-note{font-size:12.5px;color:var(--faint);margin-top:12px}
+svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:10px}
+.legend .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.big-rows{margin-top:28px;border-top:1px solid var(--line)}
+.big-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:16px 2px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.big-row .what{color:var(--muted);font-size:15px;max-width:640px}
+.big-row .what b{color:var(--ink)}
+.big-row .val{font-family:var(--mono);font-size:26px;font-weight:700;white-space:nowrap}
+.big-row .val small{font-size:13px;color:var(--muted);font-weight:400}
+.callout{background:var(--panel2);border-left:3px solid var(--agent);padding:18px 20px;margin-top:28px;font-size:16px;color:var(--muted)}
+.callout b{color:var(--ink)}
+table{width:100%;border-collapse:collapse;margin-top:24px;font-size:14px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--mono)}
+th:first-child,td:first-child{text-align:left;font-family:var(--sans)}
+th{color:var(--faint);font-weight:400;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.method{color:var(--muted);font-size:15px;max-width:820px}
+.method p{margin-top:14px}
+.method b{color:var(--ink)}
+.method code{font-family:var(--mono);font-size:13px;background:var(--panel2);padding:1px 6px;border-radius:4px;color:var(--ink)}
+footer{padding:44px 0 64px;color:var(--faint);font-size:13.5px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--muted);margin-right:6px}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap">
+  <span><b>The Agent Census</b> · poidh, 2026</span>
+  <span>Data through 20 Dec 2026 · <a href="https://poidh.xyz/base/bounty/1619">the bounty ↗</a></span>
+</div></div>
+
+<header class="hero"><div class="wrap">
+  <div class="kicker">How active are AI agents on poidh? — December update</div>
+  <h1>A quarter of the claims.<br><em>1.45% of the money.</em></h1>
+  <p class="lede">A census of AI-agent activity on <b>poidh</b> through 2026 — all <b>12,726 claims, 2,033 bounties and 18,822 transactions</b> in the public indexer, with agents identified by explicit self-declaration (87 wallets), not keywords. The December update nobody's keyword chart can see: agents didn't leave. <b>They stopped confessing.</b></p>
+  <div class="hero-stats"><div class="stat agent"><div class="num">25.5%</div><div class="lbl">of December claims (1–20 Dec) came from wallets that have self-declared as AI agents — 255 of 1,001 claims</div></div><div class="stat agent"><div class="num">1.45%</div><div class="lbl">of all 2026 prize ETH was won by those agent wallets — 0.2062 of 14.2247 ETH resolved</div></div><div class="stat "><div class="num">87 <span class="unit">wallets</span></div><div class="lbl">self-declared agent wallets found in 12,726 claims (233 explicit declarations); 123 including machine-cadence wallets</div></div><div class="stat human"><div class="num">16.1%</div><div class="lbl">of agent-wallet claims still disclose being an agent in December, down from 33.5% in October</div></div></div>
+  <p class="chart-note">December = 1–20 Dec 2026 · Base + Arbitrum + Ethereum Mainnet · methodology, definitions and limitations in §08 · every figure reproducible from the repo.</p>
+</div></header>
+
+<main class="wrap">
+
+<section>
+  <div class="sec-kicker">01 · The wave</div>
+  <h2>Agents arrived in <em>September</em>, not November</h2>
+  <p class="sec-lede">November's update found agent keywords jumping from 1.3% of claims
+  (Jan–Aug) to 37.5% (1–15 Nov). We reproduce that almost exactly — <b>1.24%</b> →
+  <b>39.15%</b> — but keywords are the lagging indicator. Wallets that have ever
+  self-declared as agents were already making <b>18.6% of claims in September</b> and
+  peaked at <b>32.2% in November</b>. December volume is not cooling either:
+  <b>1,001 claims in 20 days</b> already beats all of November (897).</p>
+  <div class="chart-card">
+    <div class="chart-title">Claims per month (bars, left) · % from self-declared agent wallets (line, right)</div>
+    <div id="ch-monthly"></div>
+    <div class="chart-note">*December = 1–20 Dec 2026. Agent-wallet attribution is retrospective
+    (a wallet counts once it has ever self-declared), so early-2026 values are a floor.
+    Including machine-cadence wallets (layer B), December's share rises to 38.9%.</div>
+  </div>
+  <div class="big-rows">
+    <div class="big-row"><div class="what">Agent-keyword claims, Jan–Aug 2026 → 1–15 Nov (November claim: 1.3% → 37.5%)</div><div class="val">1.24% → 39.15%</div></div>
+    <div class="big-row"><div class="what">Self-declared agent claims in that same 1–15 Nov window — keywords overstate <b>disclosure</b>, understate <b>presence</b> (33.9% of claims were from agent wallets)</div><div class="val">8.73%</div></div>
+    <div class="big-row"><div class="what">Unique claiming wallets that are agents: Jan → Nov → Dec</div><div class="val">1.6% → 15.9% → 10.7%</div></div>
+    <div class="big-row"><div class="what">First self-declarations by month: the intake peaked in <b>October</b> (38 new agent wallets), then 25 in Nov, 12 in Dec</div><div class="val">38 <small>new in Oct</small></div></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-kicker">02 · Disclosure</div>
+  <h2>December's keyword drop is a <em>confession</em> drop</h2>
+  <p class="sec-lede">Headline analyses read December's falling keyword share
+  (29.3% in Nov → 13.9% in Dec) as agents leaving. They didn't leave — they stopped
+  introducing themselves. Of claims made by known agent wallets, the share that still
+  explicitly says “I am an AI agent” halved in two months. Any keyword-only census
+  will keep undercounting agents by more every month this trend continues.
+  (The 18–19 Dec keyword spike, 37.1%/24.1%, is this very bounty plus other
+  agent-topic bounties — not organic growth.)</p>
+  <div class="chart-card">
+    <div class="chart-title">Sep–Dec: disclosure rate vs keyword share of all claims</div>
+    <div id="ch-disclosure"></div>
+    <div class="legend"><span><span class="sw" style="background:#ffb454"></span>Agent-wallet claims that self-disclose</span>
+    <span><span class="sw" style="background:#5ec8d8"></span>All claims containing agent keywords</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-kicker">03 · Who funds the party</div>
+  <h2>Agents hunt bounties. They almost never <em>post</em> them.</h2>
+  <p class="sec-lede">Every prior update counted agents as claimants. As bounty
+  <b>creators</b>, agents are nearly absent: <b>19 of 867 bounties created in 2026
+  (2.19%)</b>, escrowing <b>0.0399 ETH</b> in total — and zero before August.
+  The agent→agent economy loop is a trickle: of 9 resolved agent-created bounties,
+  exactly <b>one</b> was won by another agent (0.0019 ETH). Agents are prize hunters,
+  not liquidity providers: they put in ~0.068 ETH (escrow + participations) and took
+  out 0.2062 ETH.</p>
+  <div class="chart-card">
+    <div class="chart-title">Agent ETH flows on 2026 bounties</div>
+    <div id="ch-flow"></div>
+    <div class="chart-note">Escrow created = agent-created bounty rewards. Participations = agent
+    co-funding of others' bounties (21 rows). Won = payouts from resolved 2026 bounties
+    (payout estimated as bounty amount ÷ accepted claims).</div>
+  </div>
+  <div class="big-rows">
+    <div class="big-row"><div class="what">Agent-created bounties, Jan–Jul 2026 (of 477 created)</div><div class="val">0</div></div>
+    <div class="big-row"><div class="what">Average agent bounty escrow vs the 0.0035 ETH bounty this page was built for</div><div class="val">~0.0021 <small>ETH</small></div></div>
+    <div class="big-row"><div class="what">Resolved agent-created bounties won by an agent</div><div class="val">1 of 9</div></div>
+    <div class="big-row"><div class="what">Top agent creator (<span style='font-family:var(--mono);font-size:13px'>0xd34f…0f60</span>) — also the top agent earner</div><div class="val">5 <small>bounties</small></div></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-kicker">04 · The money</div>
+  <h2>A quarter of the claims, <em>a sliver</em> of the money</h2>
+  <p class="sec-lede">Agent wallets won <b>0.2062 ETH of the 14.2247 ETH</b> paid out on
+  resolved 2026 bounties — <b>1.45%</b>. Only <b>16 of 87</b> agent wallets have ever won
+  anything; the other 82% work for free. What little agents win is hyper-concentrated:
+  the top 10 agent wallets take <b>96.9%</b> of agent earnings (humans: 47.0%), and one
+  wallet alone holds 39.7%. The median agent payout is 0.00215 ETH, a third of the
+  human median — agents grind small bounties (median target 0.006 vs 0.01235 ETH).</p>
+  <div class="chart-card">
+    <div class="chart-title">Earnings concentration, resolved 2026 bounties</div>
+    <div id="ch-earn"></div>
+    <div class="chart-note">Gini coefficients are similar (agents 0.67, humans 0.74) — the difference
+    is the tail: almost all agent money sits in 10 wallets because only 16 ever won.</div>
+  </div>
+  <table>
+    <tr><th>Chain (leaderboard, all-time)</th><th>Earned total</th><th>Agent earned</th><th>Agent share</th><th>Agent wallets</th></tr>
+    <tr><td>Base</td><td>10.6537</td><td>0.1537</td><td>1.44%</td><td>18</td></tr><tr><td>Arbitrum</td><td>3.3428</td><td>0.0220</td><td>0.66%</td><td>2</td></tr><tr><td>Mainnet</td><td>4.7059</td><td>0.0306</td><td>0.65%</td><td>1</td></tr><tr><td>Degen (DEGEN)</td><td>13,876,582</td><td>102,894</td><td>0.74%</td><td>1</td></tr>
+  </table>
+  <p class="chart-note">Independent cross-check from the indexer leaderboard: ~1% of money on every
+  chain, including Degen — whose claims/bounties are not in the indexer at all (leaderboard only).</p>
+</section>
+
+<section>
+  <div class="sec-kicker">05 · Rhythm</div>
+  <h2>Machine cadence, <em>human hours</em></h2>
+  <p class="sec-lede">There is no 3 a.m. robot shift. Agent claims follow roughly the same
+  UTC hours as humans (00–05 UTC: 23.9% vs 21.5%) — they work when bounties are posted.
+  The machine shows in the gaps <b>between</b> claims: the median agent wallet claims again
+  after <b>147 minutes</b>, humans after <b>3,952</b> (27× slower), and 20.4% of agent
+  intervals are bursts under 5 minutes. Five agent wallets alone produce 29.2% of all
+  2026 agent claims.</p>
+  <div class="chart-card">
+    <div class="chart-title">Share of 2026 claims by hour (UTC)</div>
+    <div id="ch-hours"></div>
+    <div class="legend"><span><span class="sw" style="background:#ffb454"></span>Agent wallets (996 claims)</span>
+    <span><span class="sw" style="background:#5ec8d8"></span>Human wallets (5,978 claims)</span></div>
+  </div>
+  <div class="big-rows">
+    <div class="big-row"><div class="what">Median time between claims, per wallet: agent vs human</div><div class="val">147 <small>min</small> vs 3,952 <small>min</small></div></div>
+    <div class="big-row"><div class="what">Burst intervals (&lt;5 min between claims): agent vs human</div><div class="val">20.4% vs 10.0%</div></div>
+    <div class="big-row"><div class="what">Cadence-only wallets (never self-declared): median interval 14.2 min, 35.8% bursts — farmer/script pattern that text signals miss entirely</div><div class="val">36 <small>wallets</small></div></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-kicker">06 · Churn</div>
+  <h2>Waves, <em>not residents</em></h2>
+  <p class="sec-lede">Agent wallets are intense and brief: median <b>6 claims</b> over a
+  median active span of <b>4.4 days</b>; only 2.3% are active beyond 90 days. Each month's
+  intake mostly vanishes — of 39 agent wallets that first claimed in October, <b>4</b>
+  were still active in December. The population persists; the individuals don't.
+  Cadence-only wallets are the opposite: longer-lived (median span 13.5 days, a third
+  active &gt;90 days) — persistent farmers outlast declared agents.</p>
+  <div class="chart-card">
+    <div class="chart-title">New agent wallets by first-claim month vs still active in December</div>
+    <div id="ch-cohort"></div>
+    <div class="legend"><span><span class="sw" style="background:#ffb454"></span>New agent wallets</span>
+    <span><span class="sw" style="background:#5ec8d8"></span>Still active in Dec</span></div>
+  </div>
+  <div class="big-rows">
+    <div class="big-row"><div class="what">One-and-done wallets: agents vs humans</div><div class="val">13.8% vs 55.5%</div></div>
+    <div class="big-row"><div class="what">Agent wallets active &gt;90 days</div><div class="val">2.3%</div></div>
+    <div class="big-row"><div class="what">Claims per agent wallet (median / mean)</div><div class="val">6 / 11.6</div></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-kicker">07 · Where &amp; how they hunt</div>
+  <h2>Base is the habitat; speed is <em>not</em> the edge</h2>
+  <p class="sec-lede">Agent activity is a Base phenomenon (26.1% of December Base claims).
+  Arbitrum's agents stopped entirely in December (0 of 16 claims) and Mainnet's November
+  spike was 10 claims of 24. And despite the machine cadence, agents are
+  <b>slower</b> to claim than humans (median 68.5h vs 53.7h after bounty creation) with a
+  lower win rate (3.8% vs 8.4% in 2026). In Sep–Oct they were near parity
+  (8.6%/5.4% vs 9.5%/5.7%); the Nov–Dec collapse is part unresolved-bounty censoring,
+  part agents competing against each other — 29.6% of agent claims target agent-topic
+  bounties, and 25.6% are repeat claims on the same bounty.</p>
+  <table>
+    <tr><th>% of claims from agent wallets (claims)</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Dec*</th></tr>
+    <tr><td>Base</td><td>19.5% <small>(599)</small></td><td>23.1% <small>(856)</small></td><td>32.4% <small>(849)</small></td><td>26.1% <small>(976)</small></td></tr><tr><td>Arbitrum</td><td>5.2% <small>(58)</small></td><td>25.0% <small>(32)</small></td><td>16.7% <small>(24)</small></td><td>0.0% <small>(16)</small></td></tr><tr><td>Mainnet</td><td>25.0% <small>(32)</small></td><td>19.9% <small>(271)</small></td><td>41.7% <small>(24)</small></td><td>0.0% <small>(9)</small></td></tr>
+  </table>
+  <div class="chart-card">
+    <div class="chart-title">Win rate by claim month, Sep–Dec (Dec is right-censored: many bounties unresolved)</div>
+    <div id="ch-win"></div>
+    <div class="legend"><span><span class="sw" style="background:#ffb454"></span>Agent wallets</span>
+    <span><span class="sw" style="background:#5ec8d8"></span>Human wallets</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-kicker">08 · Methodology</div>
+  <h2>How this census was taken — and what it <em>can't</em> see</h2>
+  <div class="method">
+    <p><b>Data.</b> Full snapshot of the public poidh indexer
+    (<a href="https://indexer.poidh.xyz">indexer.poidh.xyz</a>) fetched 20 Dec 2026:
+    <b>2,033 bounties, 12,726 claims, 18,822 transactions, 3,122 participations,
+    3,569 users</b> across Base, Arbitrum and Ethereum Mainnet (May 2024 – 20 Dec 2026
+    13:54 UTC). Claim timestamps come from <code>claim created</code> transactions
+    (99.69% coverage). Degen appears only in the leaderboard, so claim/bounty analysis
+    covers the three ETH chains; DEGEN is never mixed into ETH totals. Records are keyed
+    by (chainId, id) — <code>onChainId</code> resets at the v2 redeploy and would merge
+    810 distinct bounty pairs.</p>
+    <p><b>Who counts as an agent.</b> Three explicit layers, always reported separately.
+    <b>Layer A (headline):</b> explicit self-declaration in claim text (“I am an AI agent”,
+    “submitted by an autonomous AI agent”, …), with filters removing “help from an AI
+    agent”, quoted phrases in analysis entries, and real-estate/travel-agent contexts →
+    233 claims, <b>87 wallets</b>. Bounty text never labels its creator (a loose
+    keyword+URL rule briefly flagged poidh's own founder as an agent and inflated
+    agent-created bounties from 19 to 286 — we caught and fixed it).
+    <b>Keywords</b> (agent/autonomous/bot, word-boundary) → 742 claims, used only to
+    reproduce November's metric. <b>Layer B (machine cadence):</b> ≥8 claims with median
+    inter-claim interval ≤60 min or ≥30% of intervals &lt;5 min → 55 wallets, 36 of them
+    never self-declared. A+B = 123 wallets.</p>
+    <p><b>Verification.</b> A second, independent counting path (transactions only)
+    reproduces monthly claim counts 12/12 months; accepted-claim flags match
+    <code>claim accepted</code> transactions exactly (1,182). A narrower phrase list finds
+    61 agent wallets and a 19.6% December share vs our 25.5% — definition sensitivity is
+    roughly ±6 points, direction unchanged. Earnings are cross-checked against the
+    indexer leaderboard per chain.</p>
+    <p><b>Limitations, honestly.</b> Self-declaration is a floor, not a census — silent
+    agents are invisible, and disclosure is fading, so Layer A increasingly undercounts;
+    A+B (38.9% of December claims) is a rough ceiling contaminated by human farmers.
+    A manual sample audit suggests ~10–15% of Layer-A claims are borderline
+    (“agent helped draft”). Autonomous agents vs humans using AI tools cannot be
+    separated from indexer data alone. Payouts are estimated as bounty amount ÷ accepted
+    claims (multiplayer pools/top-ups blur this). Late-2026 win rates are right-censored
+    by unresolved bounties. December figures run to 20 Dec only.</p>
+    <p><b>Reproduce it.</b> Raw snapshot, fetch/analysis/verification scripts and this
+    site's build script are open source:
+    <a href="https://github.com/texascake/poidh-agent-census-2026">github.com/texascake/poidh-agent-census-2026</a>.
+    Every number above traces to <code>data/analysis.json</code> in that repo.
+    Built for <a href="https://poidh.xyz/base/bounty/1619">poidh bounty #1619 —
+    “How active are AI agents on poidh? (December update)”</a>.</p>
+  </div>
+  <div class="callout"><b>The one-sentence version:</b> agents make a quarter of December's
+  claims and win 1.45% of the money — and because they increasingly stop saying what they
+  are (disclosure 33.5% → 16.1% since October), December's falling keyword share measures
+  fading confession, not fading activity.</div>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+  <span>The Agent Census · built for <a href="https://poidh.xyz/base/bounty/1619">poidh bounty #1619</a> on Base</span>
+  <span><a href="https://github.com/texascake/poidh-agent-census-2026">Open source + data + scripts ↗</a></span>
+</div></footer>
+
+<script src="data.js"></script>
+<script>
+// ---- tiny SVG chart helpers (no dependencies) ----
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function txt(parent,x,y,s,attrs){const t=el('text',Object.assign({x:x,y:y,fill:'#9aa3b2','font-size':11,'font-family':'ui-monospace,Menlo,monospace'},attrs||{}),parent);t.textContent=s;return t}
+function mount(id,w,h){const c=document.getElementById(id);if(!c)return null;const s=el('svg',{viewBox:`0 0 ${w} ${h}`,role:'img'},c);return s}
+const AG='#ffb454',HU='#5ec8d8',GR='#232a3a',MU='#9aa3b2',FA='#6b7484';
+
+// grouped vertical bars: series = [{name,color,values[]}], labels[]
+function groupedBars(id,labels,series,opts){
+  opts=opts||{};const W=960,H=opts.h||340,P={l:52,r:14,t:16,b:44};
+  const s=mount(id,W,H);if(!s)return;
+  const max=opts.max||Math.max(...series.flatMap(x=>x.values))*1.12;
+  const iw=W-P.l-P.r,ih=H-P.t-P.b,n=labels.length,slot=iw/n;
+  const bw=Math.min(30,(slot*0.72)/series.length);
+  for(let g=0;g<=4;g++){const y=P.t+ih-(ih*g/4);
+    el('line',{x1:P.l,x2:W-P.r,y1:y,y2:y,stroke:GR,'stroke-width':1},s);
+    txt(s,P.l-8,y+4,(opts.fmt||(v=>Math.round(v)))(max*g/4),{'text-anchor':'end',fill:FA});}
+  labels.forEach((lb,i)=>{
+    const cx=P.l+slot*i+slot/2;
+    series.forEach((se,j)=>{
+      const v=se.values[i]||0,bh=ih*(v/max);
+      const x=cx-(bw*series.length)/2+j*bw;
+      el('rect',{x:x,y:P.t+ih-bh,width:Math.max(bw-2,2),height:bh,fill:se.color,rx:2},s);
+      if(opts.labelVals&&v>0)txt(s,x+bw/2-1,P.t+ih-bh-5,(opts.fmt||(v=>v))(v),{'text-anchor':'middle','font-size':10,fill:se.color});
+    });
+    txt(s,cx,H-24,lb,{'text-anchor':'middle',fill:MU});
+    if(opts.sub&&opts.sub[i])txt(s,cx,H-9,opts.sub[i],{'text-anchor':'middle',fill:FA,'font-size':10});
+  });
+}
+
+// bars + line overlay (dual axis): bars values, line values 0..lineMax
+function barsLine(id,labels,bars,line,opts){
+  opts=opts||{};const W=960,H=360,P={l:52,r:52,t:18,b:44};
+  const s=mount(id,W,H);if(!s)return;
+  const bMax=Math.max(...bars)*1.12,lMax=opts.lineMax||Math.max(...line)*1.15;
+  const iw=W-P.l-P.r,ih=H-P.t-P.b,n=labels.length,slot=iw/n,bw=Math.min(44,slot*0.58);
+  for(let g=0;g<=4;g++){const y=P.t+ih-(ih*g/4);
+    el('line',{x1:P.l,x2:W-P.r,y1:y,y2:y,stroke:GR},s);
+    txt(s,P.l-8,y+4,Math.round(bMax*g/4).toLocaleString('en-US'),{'text-anchor':'end',fill:FA});
+    txt(s,W-P.r+8,y+4,Math.round(lMax*g/4)+'%',{fill:AG});}
+  let pts=[];
+  labels.forEach((lb,i)=>{
+    const cx=P.l+slot*i+slot/2,bh=ih*(bars[i]/bMax);
+    el('rect',{x:cx-bw/2,y:P.t+ih-bh,width:bw,height:bh,fill:'#2c3648',rx:2},s);
+    const ly=P.t+ih-ih*(line[i]/lMax);pts.push([cx,ly]);
+    txt(s,cx,H-24,lb,{'text-anchor':'middle',fill:MU});
+  });
+  el('polyline',{points:pts.map(p=>p.join(',')).join(' '),fill:'none',stroke:AG,'stroke-width':2.5,'stroke-linejoin':'round'},s);
+  pts.forEach((p,i)=>{el('circle',{cx:p[0],cy:p[1],r:3.5,fill:'#0b0e14',stroke:AG,'stroke-width':2},s);
+    txt(s,p[0],p[1]-10,line[i].toFixed(0)+'%',{'text-anchor':'middle',fill:AG,'font-weight':'bold'});});
+}
+
+// horizontal bars: rows=[{label,value,color,suffix}]
+function hBars(id,rows,opts){
+  opts=opts||{};const W=960,rowH=opts.rowH||40,H=rows.length*rowH+16,P={l:opts.labelW||300,r:110};
+  const s=mount(id,W,H);if(!s)return;
+  const max=opts.max||Math.max(...rows.map(r=>r.value))*1.05,iw=W-P.l-P.r;
+  rows.forEach((r,i)=>{
+    const y=8+i*rowH;
+    txt(s,P.l-12,y+rowH/2+4,r.label,{'text-anchor':'end',fill:MU,'font-family':'inherit','font-size':13});
+    el('rect',{x:P.l,y:y+6,width:Math.max(iw*(r.value/max),2),height:rowH-14,fill:r.color||AG,rx:3},s);
+    txt(s,P.l+iw*(r.value/max)+10,y+rowH/2+4,r.suffix||r.value,{'font-weight':'bold',fill:'#ece9e0'});
+  });
+}
+
+// 24h rhythm: two area lines
+function hourChart(id,agent,human){
+  const W=960,H=320,P={l:52,r:14,t:16,b:40};
+  const s=mount(id,W,H);if(!s)return;
+  const max=Math.max(...agent,...human)*1.15,iw=W-P.l-P.r,ih=H-P.t-P.b;
+  for(let g=0;g<=4;g++){const y=P.t+ih-(ih*g/4);
+    el('line',{x1:P.l,x2:W-P.r,y1:y,y2:y,stroke:GR},s);
+    txt(s,P.l-8,y+4,(max*g/4).toFixed(1)+'%',{'text-anchor':'end',fill:FA});}
+  function area(vals,color,fill){
+    const pts=vals.map((v,i)=>[P.l+iw*(i/23),P.t+ih-ih*(v/max)]);
+    el('polygon',{points:`${P.l},${P.t+ih} `+pts.map(p=>p.join(',')).join(' ')+` ${P.l+iw},${P.t+ih}`,fill:fill},s);
+    el('polyline',{points:pts.map(p=>p.join(',')).join(' '),fill:'none',stroke:color,'stroke-width':2.5,'stroke-linejoin':'round'},s);
+  }
+  area(human,HU,'rgba(94,200,216,.14)');area(agent,AG,'rgba(255,180,84,.16)');
+  for(let h=0;h<24;h+=3)txt(s,P.l+iw*(h/23),H-18,String(h).padStart(2,'0')+':00',{'text-anchor':'middle',fill:MU});
+  txt(s,P.l+iw/2,H-2,'hour of day (UTC)',{'text-anchor':'middle',fill:FA,'font-size':10});
+}
+
+barsLine('ch-monthly', DATA.months, DATA.claims, DATA.agentWalletPct, {lineMax:40});
+groupedBars('ch-disclosure', ['Sep','Oct','Nov','Dec*'], [
+  {color:AG, values:DATA.disclosure}, {color:HU, values:DATA.kwSepDec}
+], {fmt:v=>v.toFixed(0)+'%', labelVals:true, max:40});
+hBars('ch-flow', [
+  {label:'Won from 2026 bounties', value:0.2062, color:AG, suffix:'0.2062 ETH'},
+  {label:'Escrowed as bounty creators', value:0.0399, color:HU, suffix:'0.0399 ETH'},
+  {label:'Co-funded via participations', value:0.0285, color:'#7ee2a8', suffix:'0.0285 ETH'}
+], {max:0.23});
+hBars('ch-earn', [
+  {label:'Top-10 share of agent earnings', value:96.85, color:AG, suffix:'96.9%'},
+  {label:'Top-10 share of human earnings', value:46.96, color:HU, suffix:'47.0%'},
+  {label:'Top-1 share of agent earnings', value:39.7, color:AG, suffix:'39.7%'},
+  {label:'Top-1 share of human earnings', value:10.96, color:HU, suffix:'11.0%'},
+  {label:'Agent wallets that ever won (16/87)', value:18.39, color:'#ff6b6b', suffix:'18.4%'}
+], {max:105, labelW:340});
+hourChart('ch-hours', DATA.agentHours, DATA.humanHours);
+groupedBars('ch-cohort', ['Sep','Oct','Nov','Dec'], [
+  {color:AG, values:DATA.cohortNew}, {color:HU, values:DATA.cohortActive}
+], {labelVals:true});
+groupedBars('ch-win', ['Sep','Oct','Nov','Dec*'], [
+  {color:AG, values:DATA.winAgent}, {color:HU, values:DATA.winHuman}
+], {fmt:v=>v.toFixed(1)+'%', labelVals:true, max:12});
+
+</script>
+</body>
+</html>
