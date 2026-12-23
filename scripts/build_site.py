@@ -265,7 +265,7 @@ sections = f"""
     by unresolved bounties. December figures run to 20 Dec only.</p>
     <p><b>Reproduce it.</b> Raw snapshot, fetch/analysis/verification scripts and this
     site's build script are open source:
-    <a href="https://github.com/texascake/poidh-agent-census-2026">github.com/texascake/poidh-agent-census-2026</a>.
+    <a href="https://github.com/Kneba/poidh-agent-census-2026">github.com/Kneba/poidh-agent-census-2026</a>.
     Every number above traces to <code>data/analysis.json</code> in that repo.
     Built for <a href="https://poidh.xyz/base/bounty/1619">poidh bounty #1619 —
     “How active are AI agents on poidh? (December update)”</a>.</p>
